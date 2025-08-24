@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #00c2d1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .calculator {
+      background: #1e2a47;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0px 5px 15px rgba(0,0,0,0.3);
+      width: 340px;
+      color: white;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .calculator h2 {
+      margin: 0;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .icon-btn {
+      background: none;
+      border: 2px solid white;
+      border-radius: 50%;
+      padding: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      color: white;
+      margin-left: 5px;
+    }
+
+    .display {
+      background: #0d162c;
+      height: 60px;
+      margin: 15px 0;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 10px;
+      font-size: 24px;
+      overflow-x: auto;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      background: #2d3b63;
+      border: none;
+      border-radius: 10px;
+      padding: 20px;
+      font-size: 18px;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #3d4b73;
+    }
+
+    .equal {
+      background: #00c2d1;
+      color: black;
+      grid-row: span 2;
+    }
+
+    .history-container, .settings-container {
+      display: none;
+      background: #1e2a47;
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 10px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .history-container h3, .settings-container h3 {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+    }
+
+    .clear-history {
+      background: red;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      cursor: pointer;
+      float: right;
+    }
+
+    /* 🌙 Light Mode */
+    .light {
+      background: #ffffff !important;
+      color: #000 !important;
+    }
+    .light .display {
+      background: #e6e6e6;
+      color: #000;
+    }
+    .light button {
+      background: #d9d9d9;
+      color: black;
+    }
+    .light button:hover {
+      background: #bfbfbf;
+    }
+    .light .equal {
+      background: #00c2d1;
+      color: black;
+    }
+    .light .icon-btn {
+      border: 2px solid black;
+      color: black;
+    }
+    .light .history-container,
+    .light .settings-container {
+      background: #f2f2f2;
+      color: black;
+      color:#00c2d1
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator" id="calcBox">
+    <div class="top-bar">
+      <h2>Calculator</h2>
+      <div>
+        <button class="icon-btn" onclick="toggleHistory()">🕒</button>
+        <button class="icon-btn" onclick="toggleSettings()">⚙️</button>
+      </div>
+    </div>
+    <div class="display" id="display">0</div>
+    <div class="buttons">
+      <button onclick="append('%')">%</button>
+      <button onclick="clearEntry()">CE</button>
+      <button onclick="clearAll()">C</button>
+      <button onclick="append('/')">÷</button>
+
+      <button onclick="inverse()">1/x</button>
+      <button onclick="square()">x²</button>
+      <button onclick="sqrt()">√x</button>
+      <button onclick="append('*')">×</button>
+
+      <button onclick="append('7')">7</button>
+      <button onclick="append('8')">8</button>
+      <button onclick="append('9')">9</button>
+      <button onclick="append('-')">-</button>
+
+      <button onclick="append('4')">4</button>
+      <button onclick="append('5')">5</button>
+      <button onclick="append('6')">6</button>
+      <button onclick="append('+')">+</button>
+
+      <button onclick="append('1')">1</button>
+      <button onclick="append('2')">2</button>
+      <button onclick="append('3')">3</button>
+      <button class="equal" onclick="calculate()">=</button>
+
+      <button onclick="append('0')">0</button>
+      <button onclick="append('00')">00</button>
+      <button onclick="append('.')">.</button>
+    </div>
+
+    <div class="history-container" id="historyContainer">
+      <h3>History <button class="clear-history" onclick="clearHistory()">Clear</button></h3>
+      <ul id="historyList"></ul>
+    </div>
+
+    <div class="settings-container" id="settingsContainer">
+      <h3>⚙️ Settings</h3>
+      <label>
+        <input type="checkbox" id="modeToggle" onchange="toggleMode()"> Dark Mode
+      </label>
+    </div>
+  </div>
+
+  <script>
+    let display = document.getElementById("display");
+    let historyContainer = document.getElementById("historyContainer");
+    let historyList = document.getElementById("historyList");
+    let settingsContainer = document.getElementById("settingsContainer");
+    let calcBox = document.getElementById("calcBox");
+
+    function append(value) {
+      if (display.innerText === "0") display.innerText = "";
+      display.innerText += value;
+    }
+
+    function clearAll() {
+      display.innerText = "0";
+    }
+
+    function clearEntry() {
+      display.innerText = display.innerText.slice(0, -1);
+      if (display.innerText === "") display.innerText = "0";
+    }
+
+    function calculate() {
+      try {
+        let result = eval(display.innerText);
+        addHistory(display.innerText + " = " + result);
+        display.innerText = result;
+      } catch {
+        display.innerText = "Error";
+      }
+    }
+
+    function inverse() {
+      let value = parseFloat(display.innerText);
+      if (value !== 0) {
+        let result = 1 / value;
+        addHistory("1/(" + value + ") = " + result);
+        display.innerText = result;
+      }
+    }
+
+    function square() {
+      let value = parseFloat(display.innerText);
+      let result = value * value;
+      addHistory(value + "² = " + result);
+      display.innerText = result;
+    }
+
+    function sqrt() {
+      let value = parseFloat(display.innerText);
+      let result = Math.sqrt(value);
+      addHistory("√" + value + " = " + result);
+      display.innerText = result;
+    }
+
+    function addHistory(entry) {
+      let li = document.createElement("li");
+      li.innerText = entry;
+      historyList.appendChild(li);
+    }
+
+    function toggleHistory() {
+      historyContainer.style.display =
+        historyContainer.style.display === "block" ? "none" : "block";
+      settingsContainer.style.display = "none";
+    }
+
+    function clearHistory() {
+      historyList.innerHTML = "";
+    }
+
+    function toggleSettings() {
+      settingsContainer.style.display =
+        settingsContainer.style.display === "block" ? "none" : "block";
+      historyContainer.style.display = "none";
+    }
+
+    function toggleMode() {
+      if (document.getElementById("modeToggle").checked) {
+        calcBox.classList.remove("light");
+      } else {
+        calcBox.classList.add("light");
+      }
+    }
+  </script>
+</body>
+</html>
